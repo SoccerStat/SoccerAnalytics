@@ -26,6 +26,7 @@ def parse_args():
     parser.add_argument("--max_season", type=season_type, required=False)
     parser.add_argument("--update_points_deductions", action=argparse.BooleanOptionalAction, required=False, default=True)
     parser.add_argument("--update_teams_performance", action=argparse.BooleanOptionalAction, required=False, default=True)
+    parser.add_argument("--update_understat_table", action=argparse.BooleanOptionalAction, required=False, default=True)
     parser.add_argument("--update_players_performance", action=argparse.BooleanOptionalAction, required=False, default=True)
 
     return parser.parse_args()

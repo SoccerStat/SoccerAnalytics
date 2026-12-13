@@ -30,15 +30,6 @@ class TeamsPerformance(BasePerformance, CompHelper):
         log("Filling the Teams' performance table...")
         fill_teams_performance_template = self.db.read_sql_file(self.performance_sql_path, "fill_performance_table.sql")
 
-        log("Filling the Teams' expected performance table...")
-        fill_understat_performance_template = self.db.read_sql_file(
-            self.performance_sql_path,
-            "fill_understat_performance_table.sql"
-        )
-
-        # expected_performance_ranking_template =
-        # self.db.read_sql_file(self.performance_sql_path, "fill_expected_performance_table.sql")
-
         for season in seasons:
             log(f"\t{season}")
             for id_comp, name_comp in zip(self.data_loader.get_competition_ids(), self.data_loader.get_competition_names()):
@@ -50,13 +41,36 @@ class TeamsPerformance(BasePerformance, CompHelper):
                     )
                 )
 
-                # self.db.execute_query(
-                #     expected_performance_ranking_template.format(
-                #         season=season,
-                #         id_comp=id_comp
-                #     )
-                # )
+        n_rows_inserted_perf_table = self.db.execute_query(
+            "SELECT count(*) from analytics.staging_teams_performance;",
+            return_cursor=True
+        ).fetchone()[0]
 
+        # n_rows_inserted_exp_perf_table = self.db.execute_query(
+        #     "SELECT count(*) from analytics.staging_teams_expected_performance;",
+        #     return_cursor=True
+        # ).fetchone()[0]
+
+        n_rows_inserted_exp_perf_understat_table = self.db.execute_query(
+            "SELECT count(*) from understat.staging_teams_understat_performance;",
+            return_cursor=True
+        ).fetchone()[0]
+
+        log(f"[PERFORMANCE TABLE] Rows inserted: {n_rows_inserted_perf_table}")
+        # log(f"[EXPECTED PERFORMANCE TABLE] Rows inserted: {n_rows_inserted_exp_perf_table}")
+        log(f"[EXPECTED PERFORMANCE UNDERSTAT TABLE] Rows inserted: {n_rows_inserted_exp_perf_understat_table}")
+
+    def process_understat_table(self, min_season, max_season):
+        log("Filling the Teams' expected performance table...")
+        fill_understat_performance_template = self.db.read_sql_file(
+            self.performance_sql_path,
+            "fill_understat_performance_table.sql"
+        )
+
+        seasons = self.data_loader.get_seasons(min_season, max_season)
+        for season in seasons:
+            log(f"\t{season}")
+            for id_comp, name_comp in zip(self.data_loader.get_competition_ids(), self.data_loader.get_competition_names()):
                 if ("UEFA" not in name_comp) and (season >= "2014_2015"):
                     log("\t\tFilling Understat table")
                     understat_comp = super().get_understat_comp_from_soccerstat(name_comp)
@@ -77,25 +91,6 @@ class TeamsPerformance(BasePerformance, CompHelper):
                                 away_xg_against=match["away_xg_against"]
                             )
                         )
-
-        n_rows_inserted_perf_table = self.db.execute_query(
-            "SELECT count(*) from analytics.staging_teams_performance;",
-            return_cursor=True
-        ).fetchone()[0]
-
-        # n_rows_inserted_exp_perf_table = self.db.execute_query(
-        #     "SELECT count(*) from analytics.staging_teams_expected_performance;",
-        #     return_cursor=True
-        # ).fetchone()[0]
-
-        n_rows_inserted_exp_perf_understat_table = self.db.execute_query(
-            "SELECT count(*) from understat.staging_teams_understat_performance;",
-            return_cursor=True
-        ).fetchone()[0]
-
-        log(f"[PERFORMANCE TABLE] Rows inserted: {n_rows_inserted_perf_table}")
-        # log(f"[EXPECTED PERFORMANCE TABLE] Rows inserted: {n_rows_inserted_exp_perf_table}")
-        log(f"[EXPECTED PERFORMANCE UNDERSTAT TABLE] Rows inserted: {n_rows_inserted_exp_perf_understat_table}")
 
     def process_mapping_clubs_table(self):
         log("\tTruncating the mapping clubs table...")

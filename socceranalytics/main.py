@@ -19,6 +19,7 @@ def run(args):
     max_season = args.max_season
     update_points_deductions = args.update_points_deductions
     update_teams_performance = args.update_teams_performance
+    update_understat_table = args.update_understat_table
     update_players_performance = args.update_players_performance
 
     if not max_season:
@@ -47,6 +48,8 @@ def run(args):
     if update_teams_performance:
         teams_performance = TeamsPerformance(db)
         teams_performance.process_performance_table(min_season, max_season)
+        if update_understat_table:
+            teams_performance.process_understat_table(min_season, max_season)
         teams_performance.process_mapping_clubs_table()
 
         all_teams = AllTeams(db)
